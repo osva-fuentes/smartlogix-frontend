@@ -1,70 +1,71 @@
-# Getting Started with Create React App
+# SmartLogix Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Dashboard de React para SmartLogix SaaS. Permite interactuar en vivo con los 6 microservicios del backend: inventario, envíos, pedidos, notificaciones, usuarios e integraciones.
 
-## Available Scripts
+## Tecnologías
 
-In the project directory, you can run:
+- React
+- Zustand (manejo de estado, actúa como Observer en el frontend)
+- Bootstrap 5
+- Nginx (para servir el build en producción dentro de Docker)
 
-### `npm start`
+## Funcionalidades por pestaña
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Pestaña | Microservicio | Acción |
+|---|---|---|
+| MS-Inventario | ms-inventario (8080) | Descuenta stock en vivo y muestra alertas Observer |
+| MS-Envíos | ms-envios (8081) | Calcula costo de envío según estrategia (estándar/express) |
+| MS-Pedidos | ms-pedidos (8082) | Procesa un pedido completo (Facade + RestTemplate hacia ms-inventario) |
+| MS-Notificaciones | ms-notificaciones (8083) | Publica un evento Observer manualmente |
+| MS-Usuarios | ms-usuarios (8084) | Crea usuarios Pyme o Admin (Factory Method) |
+| MS-Integraciones | ms-integraciones (8085) | Sincroniza stock con MercadoLibre y/o Shopify (Adapter) |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Instalación y ejecución local
 
-### `npm test`
+### Requisitos
+- Node.js 18+
+- npm
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Pasos
 
-### `npm run build`
+```bash
+npm install
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+La aplicación queda disponible en `http://localhost:3000`.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+> Nota: para que las pestañas funcionen correctamente, los 6 microservicios backend deben estar corriendo (ver `docker-compose.yml` en el repositorio [smartlogix-principal](https://github.com/osva-fuentes/smartlogix-principal)).
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Ejecución con Docker
 
-### `npm run eject`
+Este proyecto incluye un `Dockerfile` multi-stage que compila el build de React y lo sirve con Nginx, además de un `nginx.conf` que actúa como proxy interno hacia cada microservicio.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+docker build -t smartlogix-frontend .
+docker run -p 3000:80 smartlogix-frontend
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Dentro de Docker Compose, Nginx redirige automáticamente las rutas `/api/*` hacia el microservicio correspondiente usando los nombres de servicio de la red interna (`ms-inventario`, `ms-envios`, etc).
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Scripts disponibles
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Script | Descripción |
+|---|---|
+| `npm start` | Corre la app en modo desarrollo |
+| `npm run build` | Genera el build de producción |
+| `npm test` | Corre las pruebas (si existen) |
 
-## Learn More
+## Estructura del proyecto
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+frontend/
+├── public/
+├── src/
+│   ├── App.js        Componente principal con las 6 pestañas
+│   ├── store.js       Estado global con Zustand (Observer)
+│   └── index.js
+├── nginx.conf          Proxy interno para producción
+├── Dockerfile
+└── package.json
+```
